@@ -5432,12 +5432,56 @@
     function restoreItem(kind, id) {
       const it = listOfKind(kind).find((x) => x.id === id);
       if (!it) return;
+      if (it.spent) { showToast('這個目標已經花掉了，請先「撤銷花掉」'); return; }
       it.completed = false;
       delete it.completedAt;
       saveState();
       refreshAllUI();
       renderDoneModal();
       showToast(`已把「${it.item}」還原到進行中`);
+    }
+
+    // 花掉結束：把這個目標已存的金額從「共同總存款」扣掉，並留下一筆紀錄
+    function spendGoal(id) {
+      const g = (appState.vaultGoals || []).find((x) => x.id === id);
+      if (!g || !g.completed || g.spent) return;
+      const amount = Math.max(0, Number(g.savedAmount || 0));
+      const total = Number(appState.vaultTotalDeposit || 0);
+      let msg = `要把「${g.item}」已存的 ${formatCurrency(amount)} 花掉嗎？\n這筆金額會從共同總存款扣除，並結束這個專案。`;
+      if (amount > total) msg += `\n\n⚠️ 共同總存款目前只有 ${formatCurrency(total)}，扣完會變成負數。`;
+      if (!confirm(msg)) return;
+      reconcileLedger(depositAdapter);
+      if (amount > 0) {
+        depositAdapter.history.push({ id: 'e_' + Date.now(), ts: Date.now(), date: getTodayStr(0), amount: -amount, note: '花掉：' + g.item });
+      }
+      appState.vaultTotalDeposit = total - amount;
+      g.spent = true;
+      g.spentAt = getTodayStr(0);
+      g.spentAmount = amount;
+      saveState();
+      refreshAllUI();
+      renderDoneModal();
+      showToast(`💸「${g.item}」已花掉，共同總存款扣除 ${formatCurrency(amount)}`);
+    }
+
+    // 撤銷花掉：把扣掉的金額補回共同總存款，目標回到「已完成」
+    function unspendGoal(id) {
+      const g = (appState.vaultGoals || []).find((x) => x.id === id);
+      if (!g || !g.spent) return;
+      const amount = Math.max(0, Number(g.spentAmount || 0));
+      if (!confirm(`要撤銷「${g.item}」的花掉嗎？\n會把 ${formatCurrency(amount)} 補回共同總存款。`)) return;
+      reconcileLedger(depositAdapter);
+      if (amount > 0) {
+        depositAdapter.history.push({ id: 'e_' + Date.now(), ts: Date.now(), date: getTodayStr(0), amount: amount, note: '撤銷花掉：' + g.item });
+      }
+      appState.vaultTotalDeposit = Number(appState.vaultTotalDeposit || 0) + amount;
+      g.spent = false;
+      delete g.spentAt;
+      delete g.spentAmount;
+      saveState();
+      refreshAllUI();
+      renderDoneModal();
+      showToast(`已撤銷，補回 ${formatCurrency(amount)}`);
     }
 
     let doneKind = null;
@@ -5474,9 +5518,16 @@
           <div class="min-w-0">
             <div class="text-sm font-bold text-white break-words">${escapeHtml(x.item)}</div>
             <div class="text-[11px] font-mono text-slate-400 mt-0.5">${formatCurrency(Number(x.savedAmount || 0))} / ${formatCurrency(Number(x.targetAmount || 0))}</div>
-            <div class="text-[11px] text-emerald-300 mt-0.5">完成日 ${escapeHtml(x.completedAt || '')} · 點一下看紀錄</div>
+            ${x.spent
+              ? `<div class="text-[11px] text-amber-300 mt-0.5">💸 已花掉 ${formatCurrency(Number(x.spentAmount || 0))}（${escapeHtml(x.spentAt || '')}），已從共同總存款扣除</div>`
+              : `<div class="text-[11px] text-emerald-300 mt-0.5">完成日 ${escapeHtml(x.completedAt || '')} · 點一下看紀錄</div>`}
           </div>
-          <button type="button" onclick="event.stopPropagation(); restoreItem('${doneKind}', '${x.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 text-xs font-bold text-slate-200 shrink-0">還原</button>
+          <div class="flex flex-col gap-1.5 shrink-0">
+            ${doneKind === 'vault' && !x.spent ? `<button type="button" onclick="event.stopPropagation(); spendGoal('${x.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-bold text-amber-200">💸 花掉結束</button>` : ''}
+            ${x.spent
+              ? `<button type="button" onclick="event.stopPropagation(); unspendGoal('${x.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 text-xs font-bold text-slate-200">撤銷花掉</button>`
+              : `<button type="button" onclick="event.stopPropagation(); restoreItem('${doneKind}', '${x.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 text-xs font-bold text-slate-200">還原</button>`}
+          </div>
         </div>`).join('');
     }
 
@@ -5604,7 +5655,7 @@
     }
 
     Object.assign(window, {
-      completeItem, restoreItem, openDoneModal, closeDoneModal, swipeCardClick
+      completeItem, restoreItem, openDoneModal, closeDoneModal, swipeCardClick, spendGoal, unspendGoal
     });
 
     // ==================== 11.15 愛心回覆 / 快速回覆管理 ====================
