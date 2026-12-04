@@ -1409,11 +1409,14 @@
       </div>
     </section>
 
+    <section id="view-english" class="hidden space-y-3">
+      <div id="eng-root" class="space-y-3"></div>
+    </section>
   </main>
 
   <!-- Bottom Mobile App-Style Navigation Bar -->
   <nav aria-label="主頁底部導覽列" class="fixed bottom-0 inset-x-0 z-30 bg-[#070B14]/95 backdrop-blur-2xl border-t border-slate-800/90 pb-safe shadow-[0_-10px_30px_rgba(0,0,0,0.65)]">
-    <div class="max-w-xl mx-auto px-3 py-1.5 grid grid-cols-5 gap-1">
+    <div class="max-w-xl mx-auto px-3 py-1.5 grid grid-cols-6 gap-1">
       <!-- 1. 主頁 -->
       <button type="button" onclick="switchTab('home')" id="nav-tab-home" class="app-dock-item is-active flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
         <span class="dock-icon-shell w-10 h-10 rounded-2xl p-0.5 bg-slate-900 border border-sky-400/50 shadow-md flex items-center justify-center overflow-hidden transition-all">
@@ -1497,6 +1500,17 @@
           </svg>
         </span>
         <span class="dock-label text-[11px] font-medium mt-1 text-slate-400 tracking-wide">Project</span>
+      </button>
+
+      <!-- 6. 英文 -->
+      <button type="button" onclick="switchTab('english')" id="nav-tab-english" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all">
+          <svg viewBox="0 0 48 48" class="w-6 h-6" aria-hidden="true">
+            <path d="M10 10 H38 A3 3 0 0 1 41 13 V29 A3 3 0 0 1 38 32 H26 L18 40 V32 H10 A3 3 0 0 1 7 29 V13 A3 3 0 0 1 10 10 Z" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linejoin="round"/>
+            <text x="24" y="26" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#22D3EE">En</text>
+          </svg>
+        </span>
+        <span class="dock-label text-[11px] font-medium mt-1 text-slate-400 tracking-wide">英文</span>
       </button>
     </div>
   </nav>
@@ -2476,7 +2490,7 @@
 
     function switchTab(tabName, optionalSubCategory = null) {
       activeTab = tabName;
-      ['home', 'vault', 'dashboard', 'log', 'query', 'profile', 'album', 'project'].forEach((t) => {
+      ['home', 'vault', 'dashboard', 'log', 'query', 'profile', 'album', 'project', 'english'].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
       });
 
@@ -2484,7 +2498,8 @@
         home: 'nav-tab-home',
         dashboard: 'nav-tab-dashboard',
         vault: 'nav-tab-vault',
-        project: 'nav-tab-project'
+        project: 'nav-tab-project',
+        english: 'nav-tab-english'
       };
 
       Object.entries(dockMap).forEach(([tabKey, btnId]) => {
@@ -2512,6 +2527,8 @@
         runCompoundQuery();
       } else if (tabName === 'profile') {
         renderProfilePage();
+      } else if (tabName === 'english') {
+        if (window.renderEnglish) window.renderEnglish();
       } else if (tabName === 'project') {
         renderProjectPage();
       } else if (tabName === 'album') {
@@ -6084,5 +6101,975 @@
     window.addEventListener('hashchange', openTabFromHash);
     lucide.createIcons();
   </script>
+
+<!-- ===== 英文練習（硬體部門）===== -->
+<script>
+(function () {
+  'use strict';
+    const RAW = `
+#儀器
+oscilloscope|n.|示波器|The oscilloscope is scheduled for calibration tomorrow.
+spectrum analyzer|n.|頻譜分析儀|Please return the spectrum analyzer by next Friday.
+multimeter|n.|三用電表|Use a multimeter to measure the voltage and resistance.
+signal generator|n.|訊號產生器|Set the signal generator to 2.4 GHz.
+power supply|n.|電源供應器|The power supply output is unstable.
+network analyzer|n.|網路分析儀|We need the network analyzer to measure return loss.
+probe|n.|探棒|Make sure all the probes are included.
+attenuator|n.|衰減器|Add a 10 dB attenuator before the input port.
+antenna|n.|天線|The antenna gain meets the specification.
+anechoic chamber|n.|電波暗室|The anechoic chamber is booked until noon.
+shield box|n.|屏蔽箱|Put the device in the shield box before testing.
+power meter|n.|功率計|Zero the power meter before each measurement.
+frequency counter|n.|頻率計|The frequency counter shows a small drift.
+LCR meter|n.|電感電容電阻計|Measure the inductance with the LCR meter.
+logic analyzer|n.|邏輯分析儀|Capture the I2C signal with a logic analyzer.
+thermal chamber|n.|溫箱|The sample stays in the thermal chamber for two hours.
+electronic load|n.|電子負載|Connect the electronic load to the output.
+function generator|n.|函數產生器|Output a 1 kHz sine wave from the function generator.
+current probe|n.|電流探棒|Clamp the current probe around the wire.
+differential probe|n.|差動探棒|Use a differential probe for the high-speed signal.
+terminator|n.|終端負載|Attach a 50-ohm terminator to the unused port.
+coaxial cable|n.|同軸電纜|The coaxial cable is damaged near the connector.
+SMA connector|n.|SMA 接頭|Tighten the SMA connector with a torque wrench.
+adapter|n.|轉接頭|Do we have a spare adapter for this port?
+tripod|n.|三腳架|Mount the antenna on the tripod.
+turntable|n.|轉台|The turntable rotates the device during the test.
+calibration kit|n.|校正件組|Use the calibration kit before measuring.
+fixture|n.|治具|The fixture holds the board in place.
+test jig|n.|測試治具|Please return the test jig to the cabinet.
+evaluation board|n.|評估板|The evaluation board arrived this morning.
+prototype|n.|原型機|The first prototype failed the thermal test.
+sample|n.|樣品|Three samples did not pass the test.
+DUT|n.|待測物|Connect the DUT to port one.
+test setup|n.|測試架設|Please take a photo of the test setup.
+test station|n.|測試站|The test station is occupied until 3 p.m.
+bench|n.|工作檯|Leave the equipment on the bench.
+lab|n.|實驗室|The lab is closed for maintenance on Friday.
+cabinet|n.|儲物櫃|The spare cables are in the cabinet.
+rack|n.|機櫃|Slide the instrument into the rack.
+display|n.|螢幕顯示|The display shows a noisy waveform.
+waveform|n.|波形|Save the waveform as a screenshot.
+trigger|n.|觸發|Set the trigger level to 1.5 volts.
+bandwidth|n.|頻寬|The probe bandwidth is too low for this signal.
+sampling rate|n.|取樣率|Increase the sampling rate to capture the glitch.
+resolution|n.|解析度|The resolution bandwidth is set to 100 kHz.
+span|n.|頻率掃描範圍|Reduce the span to see the peak clearly.
+marker|n.|標記點|Place the marker on the highest peak.
+reference level|n.|參考準位|Raise the reference level by 10 dB.
+noise floor|n.|底噪|The noise floor is higher than expected.
+spurious|adj.|雜散的|There is a spurious signal at 800 MHz.
+harmonic|n.|諧波|The second harmonic is out of spec.
+insertion loss|n.|插入損耗|The insertion loss of the cable is 0.5 dB.
+return loss|n.|回波損耗|The return loss is better than 10 dB.
+#用品
+tweezers|n.|鑷子|Pass me the tweezers, please.
+soldering iron|n.|烙鐵|Turn off the soldering iron when you leave.
+solder|n.|焊錫|Apply a little solder to the pad.
+flux|n.|助焊劑|Apply some flux before soldering.
+desoldering braid|n.|吸錫線|Use the desoldering braid to remove excess solder.
+heat gun|n.|熱風槍|The heat gun is too hot for this component.
+wire stripper|n.|剝線鉗|The wire stripper is in the top drawer.
+pliers|n.|尖嘴鉗|Hand me the pliers.
+screwdriver|n.|螺絲起子|I need a small Phillips screwdriver.
+torque wrench|n.|扭力扳手|Use a torque wrench to tighten the connector.
+hex key|n.|六角扳手|Do you have a 2 mm hex key?
+ESD wrist strap|n.|防靜電手環|Please wear an ESD wrist strap.
+ESD mat|n.|防靜電墊|Place the board on the ESD mat.
+anti-static bag|n.|防靜電袋|Store the chips in an anti-static bag.
+gloves|n.|手套|Wear gloves when handling the samples.
+safety glasses|n.|護目鏡|Safety glasses are required in the lab.
+cable tie|n.|束線帶|Use a cable tie to bundle the cables.
+heat shrink tubing|n.|熱縮套管|Cover the joint with heat shrink tubing.
+jumper wire|n.|跳線|Connect the two pins with a jumper wire.
+breadboard|n.|麵包板|Build a quick circuit on the breadboard.
+alligator clip|n.|鱷魚夾|Attach the alligator clip to the ground.
+banana plug|n.|香蕉插頭|Plug the banana plug into the red terminal.
+extension cord|n.|延長線|The extension cord is not long enough.
+power strip|n.|電源插座|Plug the instruments into the power strip.
+label|n.|標籤|Put a label on each sample before the test.
+marker pen|n.|油性筆|Write the date with a marker pen.
+tape|n.|膠帶|Secure the cable with tape.
+masking tape|n.|紙膠帶|Put masking tape on the bench for marking.
+Kapton tape|n.|聚醯亞胺膠帶|Cover the pins with Kapton tape.
+isopropyl alcohol|n.|異丙醇|Clean the board with isopropyl alcohol.
+cotton swab|n.|棉花棒|Use a cotton swab to clean the connector.
+lint-free wipe|n.|無塵擦拭布|Wipe the surface with a lint-free wipe.
+spare battery|n.|備用電池|Bring a spare battery for the handheld device.
+fuse|n.|保險絲|The fuse blew when I turned it on.
+resistor|n.|電阻器|Replace the resistor with a 10 k one.
+capacitor|n.|電容|The capacitor is placed near the power pin.
+inductor|n.|電感|Select an inductor with lower resistance.
+diode|n.|二極體|The diode is installed in the wrong direction.
+connector|n.|連接器|The connector is loose.
+header pin|n.|排針|Solder the header pin to the board.
+screw|n.|螺絲|One screw is missing.
+standoff|n.|間隔柱|Add four standoffs under the board.
+foam|n.|泡棉|Place the device on the foam.
+storage box|n.|收納盒|Put small parts in the storage box.
+#測試
+calibrate|v.|校正|We need to calibrate the instrument every year.
+calibration|n.|校正|The calibration report is attached.
+measure|v.|量測|Measure the output power at three frequencies.
+measurement|n.|量測結果|The measurement was repeated twice.
+verify|v.|驗證|Please verify the result with a second device.
+validation|n.|驗證|Validation will finish next week.
+pass|v.|通過|All samples passed the test.
+fail|v.|失敗|Two units failed the thermal test.
+specification|n.|規格|The result is within the specification.
+tolerance|n.|公差|The tolerance is plus or minus five percent.
+threshold|n.|門檻值|The signal is below the threshold.
+margin|n.|餘裕|We have 3 dB of margin.
+deviation|n.|偏差|The deviation is less than one percent.
+accuracy|n.|準確度|The accuracy of this meter is very good.
+repeatability|n.|重複性|The test has poor repeatability.
+stable|adj.|穩定的|The output is stable after five minutes.
+unstable|adj.|不穩定的|The reading is unstable.
+noisy|adj.|雜訊多的|The signal looks noisy.
+interference|n.|干擾|Wi-Fi interference affects the result.
+reproduce|v.|重現|Can you reproduce the issue?
+root cause|n.|根本原因|We found the root cause of the failure.
+troubleshoot|v.|排查問題|I will troubleshoot the problem this afternoon.
+debug|v.|除錯|It took two days to debug the firmware.
+defect|n.|瑕疵|The defect was found on the solder joint.
+failure rate|n.|失效率|The failure rate is below one percent.
+test case|n.|測試案例|We added three new test cases.
+test plan|n.|測試計畫|Please review the test plan.
+test report|n.|測試報告|The test report will be sent on Friday.
+test condition|n.|測試條件|Keep the test conditions the same.
+baseline|n.|基準線|Compare the result with the baseline.
+golden sample|n.|標準樣品|Keep the golden sample in the cabinet.
+repeat|v.|重複|Repeat the measurement three times.
+retest|v.|重測|We need to retest the failed units.
+rework|n.|重工|Two boards need rework.
+tune|v.|調校|Tune the filter to the target frequency.
+adjust|v.|調整|Adjust the attenuation by 3 dB.
+configure|v.|設定|Configure the instrument before the test.
+initialize|v.|初始化|Initialize the device and wait for ten seconds.
+reset|v.|重設|Reset the instrument to factory settings.
+connect|v.|連接|Connect the cable to port two.
+disconnect|v.|拔除|Disconnect the power before replacing the part.
+power on|v.|開機|Power on the device and wait.
+power off|v.|關機|Power off the equipment after use.
+overheat|v.|過熱|The chip overheats after ten minutes.
+short circuit|n.|短路|A short circuit damaged the board.
+open circuit|n.|斷路|There is an open circuit on the trace.
+ground|n.|接地|Check the ground connection.
+voltage|n.|電壓|The voltage drops under load.
+current|n.|電流|The current exceeds the limit.
+resistance|n.|電阻值|Measure the resistance between the two pads.
+frequency|n.|頻率|The frequency is slightly off.
+power|n.|功率|The output power is 20 dBm.
+gain|n.|增益|The amplifier gain is lower than expected.
+loss|n.|損耗|The cable loss must be compensated.
+signal|n.|訊號|The signal is weak.
+distortion|n.|失真|We saw waveform distortion at high power.
+latency|n.|延遲時間|Latency increased after the update.
+throughput|n.|吞吐量|The throughput is lower than the target.
+firmware|n.|韌體|Update the firmware before testing.
+log file|n.|紀錄檔|Please send me the log file.
+#郵件
+attach|v.|附上|I have attached the test report.
+attachment|n.|附件|Please check the attachment.
+regards|n.|敬祝順心|Best regards, Ellie.
+kindly|adv.|煩請|Kindly confirm the schedule by Monday.
+confirm|v.|確認|Please confirm that you received the sample.
+follow up|v.|追蹤|I'm writing to follow up on my last email.
+reply|v.|回覆|Please reply by end of day.
+forward|v.|轉寄|I will forward the email to the vendor.
+cc|v.|副本給|I have cc'd my manager on this email.
+reminder|n.|提醒|This is a friendly reminder about the deadline.
+deadline|n.|截止日期|The deadline is next Friday.
+urgent|adj.|緊急的|This request is urgent.
+as soon as possible|adv.|盡快|Please return the cable as soon as possible.
+in advance|adv.|事先|Thank you in advance for your help.
+apologize|v.|道歉|I apologize for the inconvenience.
+inconvenience|n.|不便|Sorry for any inconvenience this may cause.
+unavailable|adj.|無法使用的|The oscilloscope is unavailable this week.
+available|adj.|可使用的|Is the chamber available on Wednesday?
+reserve|v.|預約|I reserved the lab for Thursday morning.
+reservation|n.|預訂|I made a reservation for the anechoic chamber.
+borrow|v.|借入|May I borrow the power meter tomorrow?
+lend|v.|借出|Could you lend me a spare probe?
+return|v.|歸還|Please return the instrument after use.
+deliver|v.|交付|The vendor will deliver the parts on Tuesday.
+delivery|n.|交貨|The delivery date has been postponed.
+postpone|v.|延期|The test is postponed until next week.
+reschedule|v.|重新安排時間|Can we reschedule the meeting to Thursday?
+cancel|v.|取消|I have to cancel tomorrow's test.
+arrange|v.|安排|I will arrange the calibration service.
+notify|v.|通知|Please notify the team about the change.
+inform|v.|告知|I will inform you once the result is ready.
+update|n.|最新進展|Here is the latest update on the project.
+clarify|v.|釐清|Could you clarify the test condition?
+request|n.|請求|I would like to make a request for a quotation.
+quotation|n.|報價單|Please send us a quotation for the calibration.
+purchase order|n.|採購單|The purchase order has been approved.
+invoice|n.|請款單|The invoice is attached.
+approve|v.|核准|My manager approved the request.
+approval|n.|核准|We are waiting for approval.
+sincerely|adv.|謹啟|Sincerely, Ellie Yang.
+enclosed|adj.|隨函附上的|Enclosed is the calibration certificate.
+regarding|prep.|關於|I'm writing regarding the delayed shipment.
+due to|prep.|由於|The test is delayed due to equipment failure.
+unfortunately|adv.|很遺憾|Unfortunately, we cannot borrow it this week.
+appreciate|v.|感激|I appreciate your quick response.
+looking forward to|phr.|期待|I'm looking forward to your reply.
+let me know|phr.|讓我知道|Please let me know if you have any questions.
+out of office|phr.|不在辦公室|I will be out of office until Monday.
+backup|n.|備品|Do we have a backup cable?
+#會議
+agenda|n.|議程|Let's go through the agenda first.
+minutes|n.|會議記錄|I will send the meeting minutes today.
+attendee|n.|與會者|All attendees should join on time.
+schedule|n.|時程|The schedule is tight this month.
+progress|n.|進度|Here is the progress of the validation.
+status|n.|狀態|What is the current status of the test?
+milestone|n.|里程碑|We reached the milestone ahead of schedule.
+on track|phr.|進度正常|The project is on track.
+behind schedule|phr.|進度落後|We are two days behind schedule.
+ahead of schedule|phr.|進度超前|The build is ahead of schedule.
+delay|n.|延遲|The delay was caused by the late delivery.
+blocker|n.|阻礙|The missing sample is a blocker.
+risk|n.|風險|The biggest risk is the supply of parts.
+issue|n.|問題|We found an issue in the test setup.
+solution|n.|解決方案|Do you have a solution in mind?
+workaround|n.|替代做法|We need a temporary workaround.
+proposal|n.|提案|I have a proposal for the new test method.
+suggest|v.|建議|I suggest we repeat the test.
+recommend|v.|推薦|I recommend replacing the cable.
+agree|v.|同意|I agree with your point.
+disagree|v.|不同意|I partly disagree with that approach.
+concern|n.|疑慮|My concern is the repeatability.
+opinion|n.|意見|What is your opinion on this result?
+point|n.|論點|That's a good point.
+assume|v.|假設|I assume the cable loss is already compensated.
+assumption|n.|假設|This assumption may not be correct.
+clarification|n.|說明釐清|I need some clarification on the requirement.
+priority|n.|優先順序|Safety is our top priority.
+action item|n.|待辦事項|Let's list the action items.
+owner|n.|負責人|Who is the owner of this task?
+deliverable|n.|交付項目|The deliverables are the report and the raw data.
+timeline|n.|時間軸|Can you share the timeline?
+estimate|v.|估計|I estimate it will take three days.
+resource|n.|資源|We need more resources for the validation.
+budget|n.|預算|The budget for the new instrument is approved.
+summarize|v.|總結|Let me summarize the key points.
+conclusion|n.|結論|The conclusion is that the design meets the spec.
+next step|n.|下一步|The next step is to run the final test.
+wrap up|v.|收尾|Let's wrap up the meeting.
+take notes|v.|做筆記|I will take notes during the meeting.
+share screen|v.|分享螢幕|Can you share your screen?
+mute|v.|靜音|Please mute your microphone.
+unmute|v.|取消靜音|You are on mute, please unmute.
+#職場
+colleague|n.|同事|My colleague will help with the setup.
+supervisor|n.|主管|I need approval from my supervisor.
+manager|n.|經理|The manager asked for a status report.
+vendor|n.|廠商|The vendor will visit our lab next week.
+supplier|n.|供應商|We changed the supplier last month.
+customer|n.|客戶|The customer requested a design change.
+department|n.|部門|Our department is moving to the new building.
+team|n.|團隊|The team did a great job.
+task|n.|任務|This task should take two hours.
+project|n.|專案|The project starts next month.
+responsibility|n.|責任|Maintaining the equipment is my responsibility.
+workload|n.|工作量|My workload is heavy this week.
+overtime|n.|加班|I worked overtime to finish the report.
+leave|n.|請假|I'm on leave tomorrow.
+annual leave|n.|特休|I plan to take annual leave next Friday.
+sick leave|n.|病假|She is on sick leave today.
+business trip|n.|出差|I'm on a business trip next week.
+training|n.|訓練課程|There is a safety training this afternoon.
+onboarding|n.|新人報到|The onboarding for new hires starts Monday.
+promotion|n.|升遷|He got a promotion last month.
+performance review|n.|績效考核|My performance review is next week.
+feedback|n.|回饋|Thanks for your feedback.
+guideline|n.|指引|Follow the lab safety guidelines.
+procedure|n.|程序|Follow the procedure step by step.
+policy|n.|政策|It is against company policy.
+SOP|n.|標準作業程序|Please read the SOP before using the chamber.
+document|v.|記錄成文件|Document the results in the report.
+template|n.|範本|Use the standard report template.
+version|n.|版本|Which version of the file is this?
+revision|n.|修訂|The latest revision is attached.
+draft|n.|草稿|This is just a draft.
+final|adj.|最終的|Please send the final version.
+review|v.|審閱|Could you review my report?
+submit|v.|提交|Submit the form by Friday.
+sign|v.|簽名|Please sign the calibration record.
+expense|n.|費用|I submitted my travel expenses.
+reimbursement|n.|報銷|The reimbursement takes about a week.
+inventory|n.|庫存|Let's check the inventory of cables.
+stock|n.|存貨|We are out of stock.
+order|v.|訂購|I'll order two more probes.
+shipment|n.|貨運|The shipment arrives on Monday.
+warranty|n.|保固|The instrument is still under warranty.
+maintenance|n.|保養|The chamber is under maintenance.
+repair|n.|維修|The power supply needs repair.
+replace|v.|更換|Replace the damaged cable.
+upgrade|v.|升級|The lab will upgrade the software.
+safety|n.|安全|Safety comes first.
+hazard|n.|危險因素|There is an electrical hazard.
+emergency|n.|緊急狀況|Know where the emergency exit is.
+access card|n.|門禁卡|I forgot my access card.
+badge|n.|識別證|Please wear your badge.
+visitor|n.|訪客|The visitor needs a badge.
+#生活
+commute|n.|通勤|My commute takes about forty minutes.
+traffic jam|n.|塞車|I was late because of a traffic jam.
+public transportation|n.|大眾運輸|I take public transportation to work.
+bus stop|n.|公車站|The bus stop is right outside the office.
+transfer|v.|轉乘|You need to transfer at the next station.
+taxi|n.|計程車|I took a taxi to the airport.
+parking lot|n.|停車場|The parking lot is full.
+gas station|n.|加油站|There is a gas station nearby.
+grocery|n.|雜貨|I need to buy some groceries after work.
+supermarket|n.|超市|The supermarket closes at ten.
+convenience store|n.|便利商店|I grabbed a sandwich at the convenience store.
+receipt|n.|收據|Keep the receipt in case you need a refund.
+cashier|n.|收銀員|The cashier gave me the wrong change.
+discount|n.|折扣|There is a 20 percent discount today.
+coupon|n.|優惠券|Do you have a coupon for this?
+refund|n.|退款|I would like a refund for this item.
+exchange|v.|換貨|Can I exchange this for a larger size?
+package|n.|包裹|A package arrived for you this morning.
+courier|n.|快遞員|The courier left the package at the door.
+address|n.|地址|Please confirm your delivery address.
+apartment|n.|公寓|I live in a small apartment.
+rent|n.|租金|The rent is due on the fifth.
+landlord|n.|房東|My landlord is very kind.
+neighbor|n.|鄰居|My neighbor is quite noisy.
+laundry|n.|洗衣|I need to do the laundry tonight.
+recipe|n.|食譜|Can you share the recipe with me?
+ingredient|n.|食材|I forgot to buy one ingredient.
+breakfast|n.|早餐|I skipped breakfast this morning.
+lunch break|n.|午休|Let's have lunch during the lunch break.
+takeout|n.|外帶|Let's order takeout tonight.
+menu|n.|菜單|Could I see the menu, please?
+bill|n.|帳單|Could we have the bill, please?
+tip|n.|小費|Tipping is not common in Taiwan.
+appointment|n.|預約看診|I have a dentist appointment tomorrow.
+clinic|n.|診所|The clinic opens at nine.
+prescription|n.|處方箋|Take this prescription to the pharmacy.
+pharmacy|n.|藥局|The pharmacy is next to the bank.
+symptom|n.|症狀|What are your symptoms?
+fever|n.|發燒|I have a slight fever.
+cough|n.|咳嗽|I've had a cough for three days.
+headache|n.|頭痛|I have a terrible headache.
+allergy|n.|過敏|I have an allergy to peanuts.
+medicine|n.|藥|Take the medicine after meals.
+exercise|v.|運動|I exercise three times a week.
+gym|n.|健身房|I go to the gym after work.
+stretch|v.|伸展|Stretch for five minutes before running.
+sleep|n.|睡眠|I need to get more sleep.
+nap|n.|小睡|I took a short nap after lunch.
+weekend|n.|週末|What are you doing this weekend?
+holiday|n.|假日|Monday is a public holiday.
+vacation|n.|假期|I'm planning a vacation in Japan.
+flight|n.|航班|My flight leaves at eight in the morning.
+passport|n.|護照|Don't forget your passport.
+luggage|n.|行李|My luggage is overweight.
+boarding pass|n.|登機證|Show your boarding pass at the gate.
+hotel|n.|飯店|I booked a hotel near the station.
+check in|v.|辦理入住|We can check in after three.
+souvenir|n.|紀念品|I bought some souvenirs for my colleagues.
+weather forecast|n.|天氣預報|The weather forecast says it will rain.
+umbrella|n.|雨傘|Take an umbrella with you.
+temperature|n.|溫度|The temperature dropped last night.
+birthday|n.|生日|Happy birthday!
+gift|n.|禮物|I bought a gift for her.
+invite|v.|邀請|She invited me to her wedding.
+party|n.|派對|The farewell party is on Friday.
+friend|n.|朋友|I'm meeting a friend for dinner.
+family|n.|家人|I'm having dinner with my family.
+hobby|n.|嗜好|Knitting is my hobby.
+movie|n.|電影|Let's watch a movie tonight.
+ticket|n.|票|I bought two concert tickets.
+queue|v.|排隊|We queued for an hour.
+crowded|adj.|擁擠的|The train was crowded this morning.
+nearby|adv.|附近|Is there a good restaurant nearby?
+directions|n.|指路|Could you give me directions to the station?
+lost|adj.|迷路的|I'm lost. Can you help me?
+battery|n.|電池|My phone battery is almost dead.
+charger|n.|充電器|Do you have a phone charger?
+password|n.|密碼|I forgot my password.
+download|v.|下載|Download the app on your phone.
+install|v.|安裝|I will install the update tonight.
+subscribe|v.|訂閱|I subscribed to a streaming service.
+save|v.|儲蓄|I try to save money every month.
+spend|v.|花費|I spent too much on shopping.
+cheap|adj.|便宜的|This shop is cheap.
+expensive|adj.|昂貴的|The ticket is expensive.
+worth it|phr.|值得|It is worth it.
+sold out|phr.|售完|The tickets are sold out.
+`;
+    // ---------- 題庫：翻譯 / 填空 / 寫信 ----------
+    const TRANS = [
+      { zh: '請在下週五前歸還頻譜分析儀，並確認探棒有帶齊。', ref: 'Please return the spectrum analyzer by next Friday and make sure all the probes are included.', keys: ['return', 'spectrum analyzer', 'friday', 'probe'] },
+      { zh: '示波器明天要送校正，所以本週無法借用。', ref: 'The oscilloscope will be sent for calibration tomorrow, so it is unavailable this week.', keys: ['oscilloscope', 'calibration', 'tomorrow', 'unavailable|not available|cannot|can\'t'] },
+      { zh: '請確認測試結果，並在今天下班前回覆我。', ref: 'Please confirm the test results and reply to me before the end of the day.', keys: ['confirm', 'test result', 'reply'] },
+      { zh: '這個訊號有雜訊，我們需要重新量測。', ref: 'The signal is noisy, so we need to measure it again.', keys: ['signal', 'noisy|noise', 'measure'] },
+      { zh: '我們需要更多時間來完成驗證。', ref: 'We need more time to complete the validation.', keys: ['more time', 'validation'] },
+      { zh: '電源供應器的輸出電壓不穩定。', ref: 'The output voltage of the power supply is unstable.', keys: ['power supply', 'voltage', 'unstable|not stable'] },
+      { zh: '可以幫我預約電波暗室嗎？', ref: 'Could you help me reserve the anechoic chamber?', keys: ['reserve|book', 'anechoic chamber'] },
+      { zh: '這批樣品有三片未通過測試。', ref: 'Three samples in this batch did not pass the test.', keys: ['three', 'sample', 'pass'] },
+      { zh: '我會在明天的會議上報告進度。', ref: "I will report the progress at tomorrow's meeting.", keys: ['progress', 'meeting', 'tomorrow'] },
+      { zh: '請問這條纜線還有備品嗎？', ref: 'Do we have a backup for this cable?', keys: ['backup|spare', 'cable'] },
+      { zh: '因為設備故障，測試延遲了兩天。', ref: 'The test was delayed by two days due to equipment failure.', keys: ['delayed|postponed', 'two days', 'equipment'] },
+      { zh: '請在使用完畢後關閉電源並歸位。', ref: 'Please power off the equipment and put it back after use.', keys: ['power off|turn off', 'after use|when you finish'] }
+    ];
+    const FILL = [
+      { q: 'The ______ is used to measure voltage, current, and resistance.', a: ['multimeter'], hint: '三用電表' },
+      { q: 'Please ______ the attached test report and let me know your comments.', a: ['review', 'check'], hint: '審閱' },
+      { q: 'We need to ______ the instrument before the measurement.', a: ['calibrate'], hint: '校正' },
+      { q: 'The ______ shows the waveform of the signal over time.', a: ['oscilloscope'], hint: '示波器' },
+      { q: 'Please ______ the spectrum analyzer by next Friday.', a: ['return'], hint: '歸還' },
+      { q: 'Could you ______ the meeting to Thursday?', a: ['reschedule', 'move'], hint: '重新安排' },
+      { q: 'The cable ______ is 0.5 dB at 2.4 GHz.', a: ['loss', 'insertion loss'], hint: '損耗' },
+      { q: 'Please wear an ESD ______ strap before touching the board.', a: ['wrist'], hint: '手腕' },
+      { q: 'The test is ______ until next week because the sample is missing.', a: ['postponed', 'delayed'], hint: '延期' },
+      { q: 'Kindly ______ that you received the package.', a: ['confirm'], hint: '確認' },
+      { q: 'The output is not ______; it changes every few seconds.', a: ['stable'], hint: '穩定的' },
+      { q: 'Use a torque ______ to tighten the SMA connector to the right torque.', a: ['wrench'], hint: '扳手' }
+    ];
+    const MAIL = [
+      { zh: '寫 3～4 行的 email：通知同事示波器明天要送校正，所以本週無法借用。', keys: ['oscilloscope', 'calibration', 'tomorrow', 'this week', 'unavailable|not available|cannot|can\'t|unable'],
+        sample: 'Hi team,\n\nPlease note that the oscilloscope will be sent for calibration tomorrow, so it will be unavailable this week.\nIf you have an urgent measurement, please let me know and I will help you arrange another instrument.\n\nThank you for your understanding.\nBest regards,\nEllie' },
+      { zh: '寫 3～4 行的 email：向同事借頻譜分析儀，下週二到週四使用。', keys: ['spectrum analyzer', 'borrow', 'tuesday', 'thursday', 'thank'],
+        sample: 'Hi Jason,\n\nCould I borrow the spectrum analyzer from next Tuesday to Thursday? I need it for the antenna measurement.\nI will return it on Thursday evening with all the accessories.\n\nThank you in advance.\nBest regards,\nEllie' },
+      { zh: '寫 3～4 行的 email：通知主管測試報告會延遲到下週一，因為有一片樣品遺失。', keys: ['report', 'delay|postpone', 'monday', 'sample', 'apolog|sorry'],
+        sample: 'Hi Manager,\n\nI am sorry to inform you that the test report will be delayed until next Monday because one sample is missing.\nI have asked the vendor to send a replacement and will update you as soon as it arrives.\n\nBest regards,\nEllie' },
+      { zh: '寫 3～4 行的 email：向廠商詢問示波器校正的報價與交期。', keys: ['quotation|quote', 'calibration', 'oscilloscope', 'lead time|delivery', 'please'],
+        sample: 'Dear Mr. Chen,\n\nCould you please send us a quotation for the calibration of one four-channel oscilloscope?\nPlease also let us know the lead time.\n\nThank you, and I look forward to your reply.\nBest regards,\nEllie Yang' },
+      { zh: '寫 3～4 行的 email：追蹤上週請廠商提供的出貨日期，請對方盡快回覆。', keys: ['follow up', 'shipment|delivery|ship', 'last week', 'as soon as possible|asap|soon', 'reply|let me know|confirm'],
+        sample: 'Hi Amy,\n\nI am writing to follow up on my email from last week about the shipment date of our order.\nCould you please confirm the delivery date as soon as possible?\n\nThank you for your help.\nBest regards,\nEllie' },
+      { zh: '寫 3～4 行的 email：感謝同事幫忙架設測試環境，並附上測試結果。', keys: ['thank', 'help', 'test setup|setup|test environment', 'attach', 'result'],
+        sample: 'Hi Kevin,\n\nThank you very much for helping me with the test setup yesterday.\nThe test went smoothly, and I have attached the results for your reference.\n\nBest regards,\nEllie' }
+    ];
+
+    // ---------- 情境對話 ----------
+    const TALKS = [
+      { title: '同事想借頻譜分析儀', who: '同事 Jason',
+        turns: [
+          { en: 'Hi, are you using the spectrum analyzer next week?', zh: '嗨，你下週有要用頻譜分析儀嗎？', opts: [
+            { t: "No, you can borrow it. When do you need it?", ok: true, why: '直接回答並主動詢問時間，自然又有禮貌。' },
+            { t: 'Yes, I am use it.', ok: false, why: 'I am use 文法錯誤，應為 I am using it 或 I will use it。' },
+            { t: 'Spectrum analyzer is good.', ok: false, why: '沒有回答對方的問題。' }] },
+          { en: 'I need it from Tuesday to Thursday.', zh: '我週二到週四要用。', opts: [
+            { t: 'Sure. Please return it by Thursday evening and make sure all the probes are included.', ok: true, why: '同意、說明歸還期限並提醒配件，完整專業。' },
+            { t: 'Why you need it?', ok: false, why: '文法錯誤（應為 Why do you need it?），也較不禮貌。' },
+            { t: 'No problem, I will give you the probes of Friday.', ok: false, why: '語意不清，of Friday 用法不自然。' }] },
+          { en: 'Thanks! Do I need to sign anything?', zh: '謝謝！我需要簽什麼嗎？', opts: [
+            { t: 'Yes, please write your name on the borrowing sheet next to the cabinet.', ok: true, why: 'borrowing sheet 是借用登記表，說明位置清楚。' },
+            { t: 'You sign it is okay.', ok: false, why: '文法錯誤，應說 Yes, please sign it.' },
+            { t: 'Nothing, bye.', ok: false, why: '太生硬，沒有說明借用流程。' }] }
+        ] },
+      { title: '向校正廠商詢價', who: '廠商 Jason',
+        turns: [
+          { en: 'Hello, this is Jason from ABC Calibration. How can I help you?', zh: '您好，我是 ABC 校正的 Jason，有什麼可以幫您？', opts: [
+            { t: "Hi Jason, I'd like to request a quotation for calibrating our oscilloscope.", ok: true, why: "I'd like to request... 是禮貌的詢價用語。" },
+            { t: 'I want price of calibrate.', ok: false, why: '文法與用字不自然，應為 the price of calibration。' },
+            { t: 'Give me a quote now.', ok: false, why: '語氣太直接，沒有禮貌用語。' }] },
+          { en: 'Sure. What is the model, and how many units?', zh: '好的，型號是什麼？有幾台？', opts: [
+            { t: "It's a four-channel oscilloscope, one unit. I'll send you the model number by email.", ok: true, why: '回答具體，並說明後續會用 email 補充。' },
+            { t: 'One. Model is long, I forget.', ok: false, why: '不夠專業，也沒有提供後續做法。' },
+            { t: 'Many units.', ok: false, why: '沒有具體數量。' }] },
+          { en: 'The lead time is about two weeks. Is that OK?', zh: '交期大約兩週，可以嗎？', opts: [
+            { t: 'That works for us, but could you shorten it to ten days if possible?', ok: true, why: '先表示可接受，再禮貌地提出縮短交期。' },
+            { t: 'Two weeks too long, impossible.', ok: false, why: '文法不完整，語氣也太強硬。' },
+            { t: 'OK.', ok: false, why: '可以，但太簡短，沒有表達需求或確認細節。' }] }
+        ] },
+      { title: '向主管回報進度', who: '主管 Manager',
+        turns: [
+          { en: 'How is the validation going?', zh: '驗證進行得如何？', opts: [
+            { t: "We're on track. Eighty percent of the test cases are done, and I expect to finish by Friday.", ok: true, why: 'on track、數字與預計完成時間，回報完整。' },
+            { t: 'Going. Still working.', ok: false, why: '太含糊，沒有進度資訊。' },
+            { t: 'It is delay.', ok: false, why: '文法錯誤，應為 It is delayed。' }] },
+          { en: 'Are there any risks?', zh: '有任何風險嗎？', opts: [
+            { t: "The main risk is that one sample is missing. I've asked the vendor to send a replacement.", ok: true, why: '先說風險，再說已採取的行動。' },
+            { t: 'Risk is the sample no have.', ok: false, why: '文法錯誤。' },
+            { t: 'No.', ok: false, why: '太簡短，也沒有主動說明狀況。' }] },
+          { en: "Let me know if you need any help.", zh: '需要協助的話告訴我。', opts: [
+            { t: "Thank you. I'll update you tomorrow after the retest.", ok: true, why: '道謝並說明下一次更新的時間。' },
+            { t: 'No help, I can do.', ok: false, why: '文法不自然，語氣也不友善。' },
+            { t: 'Okay bye.', ok: false, why: '太隨便，缺少後續說明。' }] }
+        ] },
+      { title: '會議中表達不同意見', who: '同事 Amy',
+        turns: [
+          { en: 'I think we can skip the thermal test this time.', zh: '我覺得這次可以跳過溫度測試。', opts: [
+            { t: "I see your point, but I'm a little concerned about the heat issue we saw last time. Could we run a shorter version?", ok: true, why: '先肯定對方，再說明疑慮並提出折衷方案。' },
+            { t: "No, you're wrong.", ok: false, why: '太直接，容易造成衝突。' },
+            { t: 'Maybe.', ok: false, why: '沒有表達明確立場。' }] },
+          { en: 'A shorter version might not catch the problem.', zh: '縮短版可能抓不到問題。', opts: [
+            { t: "That's true. How about running it only on the two samples that failed before?", ok: true, why: '承認對方的顧慮，並用 How about 提出具體替代方案。' },
+            { t: 'I do not care.', ok: false, why: '態度消極，不適合職場。' },
+            { t: 'You decide everything.', ok: false, why: '語氣不佳，也不是建設性的回應。' }] },
+          { en: 'OK, let us do that and review the result on Friday.', zh: '好，那就這樣做，週五再看結果。', opts: [
+            { t: 'Sounds good. I will update the test plan and send it to everyone today.', ok: true, why: 'Sounds good 表示同意，並說明接下來的行動。' },
+            { t: 'Yes yes.', ok: false, why: '太隨便，缺少行動說明。' },
+            { t: 'Friday is impossible for me.', ok: false, why: '沒有提出替代時間，語氣也太強硬。' }] }
+        ] },
+      { title: '生活：問路', who: '路人',
+        turns: [
+          { en: 'Excuse me, can I help you? You look lost.', zh: '不好意思，需要幫忙嗎？你看起來迷路了。', opts: [
+            { t: 'Yes, please. Could you tell me how to get to the MRT station?', ok: true, why: 'Could you tell me how to get to... 是常用的問路句型。' },
+            { t: 'Where station?', ok: false, why: '太簡略，缺少完整句子。' },
+            { t: 'No, you go away.', ok: false, why: '非常不禮貌。' }] },
+          { en: 'Sure. Go straight for two blocks and turn left at the convenience store.', zh: '好，直走兩個路口，在便利商店左轉。', opts: [
+            { t: 'Go straight for two blocks and turn left at the convenience store. Is it far from here?', ok: true, why: '複述一次確認方向，再追問距離。' },
+            { t: 'I understand nothing.', ok: false, why: '可以說 Sorry, could you repeat that?' },
+            { t: 'Left or right?', ok: false, why: '對方已經說了，應該先複述確認。' }] },
+          { en: "It's about a five-minute walk.", zh: '走路大約五分鐘。', opts: [
+            { t: "Great, thank you so much for your help!", ok: true, why: '禮貌地道謝並結束對話。' },
+            { t: 'Bye.', ok: false, why: '太簡短，缺少感謝。' },
+            { t: 'Too far.', ok: false, why: '五分鐘不遠，且語氣不禮貌。' }] }
+        ] }
+    ];
+
+    // ---------- 改信範本 ----------
+    const TEMPLATES = [
+      { name: '借用儀器', fields: [['to', '收件人', 'Jason'], ['item', '儀器', 'spectrum analyzer'], ['from', '開始日', 'next Tuesday'], ['until', '歸還日', 'Thursday evening'], ['me', '你的名字', 'Ellie']],
+        body: 'Subject: Request to borrow the {item}\n\nHi {to},\n\nCould I borrow the {item} from {from} until {until}? I need it for our test.\nI will return it on time with all the accessories.\n\nThank you in advance.\nBest regards,\n{me}' },
+      { name: '校正通知', fields: [['to', '收件人', 'team'], ['item', '儀器', 'oscilloscope'], ['date', '送校日', 'tomorrow'], ['me', '你的名字', 'Ellie']],
+        body: 'Subject: {item} unavailable this week\n\nHi {to},\n\nPlease note that the {item} will be sent for calibration {date}, so it will be unavailable this week.\nIf you have an urgent measurement, please let me know and I will help you find another instrument.\n\nThank you for your understanding.\nBest regards,\n{me}' },
+      { name: '延遲通知', fields: [['to', '收件人', 'Manager'], ['item', '項目', 'test report'], ['newdate', '新日期', 'next Monday'], ['reason', '原因', 'one sample is missing'], ['me', '你的名字', 'Ellie']],
+        body: 'Subject: Delay of the {item}\n\nHi {to},\n\nI am sorry to inform you that the {item} will be delayed until {newdate} because {reason}.\nI will update you as soon as there is progress.\n\nThank you for your patience.\nBest regards,\n{me}' },
+      { name: '追蹤催促', fields: [['to', '收件人', 'Amy'], ['item', '項目', 'shipment date'], ['since', '上次聯絡', 'last week'], ['me', '你的名字', 'Ellie']],
+        body: 'Subject: Follow-up: {item}\n\nHi {to},\n\nI am writing to follow up on my email from {since} regarding the {item}.\nCould you please confirm as soon as possible?\n\nThank you for your help.\nBest regards,\n{me}' },
+      { name: '詢價', fields: [['to', '收件人', 'Mr. Chen'], ['item', '項目', 'calibration of one oscilloscope'], ['me', '你的名字', 'Ellie Yang']],
+        body: 'Subject: Request for quotation\n\nDear {to},\n\nCould you please send us a quotation for the {item}?\nPlease also let us know the lead time and payment terms.\n\nI look forward to your reply.\nBest regards,\n{me}' },
+      { name: '道謝', fields: [['to', '收件人', 'Kevin'], ['thing', '感謝的事', 'helping me with the test setup'], ['me', '你的名字', 'Ellie']],
+        body: 'Subject: Thank you\n\nHi {to},\n\nThank you very much for {thing}.\nI really appreciate your support.\n\nBest regards,\n{me}' }
+    ];
+
+    // ---------- 開會用語 ----------
+    const MEET = {
+      '開場': [
+        ['Let us get started.', '我們開始吧。'], ['Thanks for joining, everyone.', '謝謝大家參加。'],
+        ['The purpose of this meeting is to review the test results.', '這次會議的目的是檢視測試結果。'], ['Let me share my screen.', '我來分享螢幕。'],
+        ['Can everyone hear me?', '大家聽得到我嗎？'], ['We have about thirty minutes.', '我們大約有三十分鐘。']],
+      '技術討論': [
+        ['The measurement shows that the output power is 2 dB lower than expected.', '量測顯示輸出功率比預期低 2 dB。'], ['I think the cable loss is the main cause.', '我認為纜線損耗是主要原因。'],
+        ['Have we compared it with the golden sample?', '我們有跟標準樣品比較過嗎？'], ['It looks like a calibration issue.', '看起來是校正的問題。'],
+        ['Could you walk us through the test setup?', '可以帶我們看一下測試架設嗎？'], ['The result is within the specification, but the margin is small.', '結果符合規格，但餘裕很小。'],
+        ['We need to repeat the test under the same conditions.', '我們需要在相同條件下重測。']],
+      '回報進度': [
+        ['We are on track to finish by Friday.', '我們預計週五前完成，進度正常。'], ['We are two days behind schedule because of the late delivery.', '因為交貨延遲，我們落後兩天。'],
+        ['I have completed eighty percent of the test cases.', '我已完成百分之八十的測試案例。'], ['The next step is to run the final validation.', '下一步是執行最終驗證。'],
+        ['The main blocker is the missing sample.', '主要的阻礙是樣品遺失。'], ['I will send the report by the end of the day.', '我今天下班前會寄出報告。']],
+      '表達不同意見': [
+        ['I see your point, but I have a different view.', '我了解你的看法，但我有不同的觀點。'], ['I am not sure I agree with that.', '我不確定我是否同意。'],
+        ['I am a little concerned about the repeatability.', '我有點擔心重複性。'], ['That might work, but have we considered another option?', '那或許可行，但我們考慮過其他方案嗎？'],
+        ['Could we try a different approach?', '我們可以試試不同的做法嗎？'], ['With all due respect, I think the data says otherwise.', '恕我直言，我認為數據顯示的不是這樣。']],
+      '要求釐清': [
+        ['Could you clarify what you mean by that?', '可以說明一下你的意思嗎？'], ['Sorry, could you repeat that?', '抱歉，可以再說一次嗎？'],
+        ['Just to confirm, you want the result by Friday, right?', '再確認一下，你希望週五前拿到結果，對嗎？'], ['Do you mean the input power or the output power?', '你指的是輸入功率還是輸出功率？'],
+        ['Could you share the file after the meeting?', '會後可以分享檔案嗎？']],
+      '結尾': [
+        ['Let me summarize the action items.', '我來總結待辦事項。'], ['Who will take this action item?', '誰來負責這項待辦？'],
+        ['Let us follow up next Monday.', '我們下週一再追蹤。'], ['I will send the meeting minutes today.', '我今天會寄出會議記錄。'],
+        ['Thank you all for your time.', '謝謝大家的時間。'], ['If there are no more questions, let us wrap up.', '如果沒有其他問題，我們就結束吧。']]
+    };
+
+    // ---------- 單字資料整理 ----------
+    const WORDS = [];
+    {
+      let cat = '';
+      RAW.split('\n').forEach((line) => {
+        line = line.trim();
+        if (!line) return;
+        if (line[0] === '#') { cat = line.slice(1); return; }
+        const [w, p, z, e] = line.split('|');
+        if (w && z && e) WORDS.push({ w, p, z, e, c: cat, i: WORDS.length });
+      });
+    }
+    // 依類別比例輪流排列，讓每天的單字有儀器、郵件、職場、生活混著學
+    const ORDERED = (() => {
+      const q = {};
+      WORDS.forEach((x) => { (q[x.c] = q[x.c] || []).push(x); });
+      const names = Object.keys(q);
+      const idx = {}, credit = {};
+      names.forEach((n) => { idx[n] = 0; credit[n] = 0; });
+      const out = [];
+      while (out.length < WORDS.length) {
+        let best = null, bs = -Infinity, total = 0;
+        names.forEach((n) => {
+          if (idx[n] >= q[n].length) return;
+          total += q[n].length;
+          credit[n] += q[n].length;
+          if (credit[n] > bs) { bs = credit[n]; best = n; }
+        });
+        out.push(q[best][idx[best]++]);
+        credit[best] -= total;
+      }
+      return out;
+    })();
+
+    // ---------- 進度（存在這支手機）----------
+    const KEY = 'ume_eng_v1';
+    let S;
+    try { S = Object.assign({ start: null, perDay: 5, done: {}, known: {}, wrong: {}, stats: { q: 0, c: 0 }, view: null, viewDate: '' }, JSON.parse(localStorage.getItem(KEY) || '{}')); }
+    catch (e) { S = { start: null, perDay: 5, done: {}, known: {}, wrong: {}, stats: { q: 0, c: 0 }, view: null, viewDate: '' }; }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    function toast(msg) {
+      let el = $('eng-toast');
+      if (!el) { el = document.createElement('div'); el.id = 'eng-toast'; el.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-2xl bg-slate-900/95 border border-sky-500/40 text-slate-100 text-sm shadow-2xl'; document.body.appendChild(el); }
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 2200);
+    }
+    function speak(t) {
+      try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { toast('這個瀏覽器不支援發音'); }
+    }
+
+    // ---------- 100 天計畫（每 5 天複習一次）----------
+    const DAY = 86400000;
+    function curDay() {
+      if (!S.start) return 0;
+      const a = new Date(S.start + 'T00:00:00'), b = new Date(); b.setHours(0, 0, 0, 0);
+      return Math.floor((b - a) / DAY) + 1;
+    }
+    const learnDays = () => Math.ceil(WORDS.length / S.perDay);
+    function totalDays() { const L = learnDays(); let T = L; while (T - Math.floor(T / 5) < L) T++; return T; }
+    const sliceDay = (i) => ORDERED.slice((i - 1) * S.perDay, i * S.perDay);
+    function planOf(d) {
+      const li = d - Math.floor(d / 5);
+      if (d % 5 === 0) {
+        const words = [];
+        for (let i = Math.max(1, li - 3); i <= li; i++) words.push(...sliceDay(i));
+        return { review: true, words };
+      }
+      return { review: false, words: sliceDay(li) };
+    }
+    function shownDay() {
+      if (S.viewDate !== todayStr()) { S.view = null; S.viewDate = todayStr(); }
+      const T = totalDays();
+      const d = S.view || Math.min(Math.max(curDay(), 1), T);
+      return Math.min(Math.max(d, 1), T);
+    }
+    function streak() {
+      let d = curDay(); if (!S.done[d]) d--;
+      let n = 0; while (d >= 1 && S.done[d]) { n++; d--; }
+      return n;
+    }
+
+    // ---------- 畫面 ----------
+    let tab = 'today', quiz = null, talk = null, bankCat = '全部', bankQ = '', mailSel = 0, meetCat = Object.keys(MEET)[0];
+    const task = { trans: 0, fill: 0, mail: 0 };
+    const CATS = ['全部', '儀器', '用品', '測試', '郵件', '會議', '職場', '生活'];
+    const catColor = { '儀器': 'bg-sky-500/15 text-sky-300 border-sky-500/30', '用品': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', '測試': 'bg-violet-500/15 text-violet-300 border-violet-500/30', '郵件': 'bg-amber-500/15 text-amber-300 border-amber-500/30', '會議': 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30', '職場': 'bg-slate-500/20 text-slate-200 border-slate-500/30', '生活': 'bg-lime-500/15 text-lime-300 border-lime-500/30' };
+    const btn = 'px-3 py-2 rounded-xl text-xs font-bold border';
+
+    function render() {
+      const root = $('eng-root'); if (!root) return;
+      const tabs = [['today', '今日單字'], ['bank', '單字庫'], ['quiz', '小測驗'], ['talk', '情境對話'], ['mail', '改信'], ['meet', '開會用語']];
+      root.innerHTML = head() +
+        `<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${tabs.map(([k, l]) => `<button type="button" onclick="ENG.go('${k}')" class="${btn} shrink-0 ${tab === k ? 'bg-sky-500/20 border-sky-400 text-sky-100' : 'bg-slate-900 border-slate-800 text-slate-400'}">${l}</button>`).join('')}</div>` +
+        `<div id="eng-body" class="space-y-3">${body()}</div>`;
+      if (window.lucide) lucide.createIcons();
+    }
+    function head() {
+      const known = Object.keys(S.known).filter((k) => S.known[k]).length;
+      let prog = '';
+      if (S.start) {
+        const T = totalDays(), c = Math.min(Math.max(curDay(), 1), T), pct = Math.round((c / T) * 100);
+        prog = `<div class="flex items-center justify-between text-xs"><span class="text-slate-300">第 <b class="text-white">${c}</b> / ${T} 天</span><span class="text-amber-300">🔥 連續 ${streak()} 天</span></div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-sky-500 to-emerald-400" style="width:${pct}%"></div></div>`;
+      }
+      const acc = S.stats.q ? Math.round((S.stats.c / S.stats.q) * 100) + '%' : '—';
+      return `<div class="glass-card rounded-2xl p-4 space-y-2.5 border border-sky-500/25">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-500/35 flex items-center justify-center text-xl">🎧</div>
+          <div class="min-w-0"><h2 class="text-base font-bold text-white">硬體部門英文</h2><p class="text-[11px] text-slate-400">儀器、用品、郵件、開會、生活 ・ 共 ${WORDS.length} 個單字</p></div>
+        </div>
+        ${prog}
+        <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+          <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800"><div class="text-slate-400">已熟悉</div><div class="font-mono font-bold text-emerald-300">${known}</div></div>
+          <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800"><div class="text-slate-400">錯題本</div><div class="font-mono font-bold text-rose-300">${Object.keys(S.wrong).filter((k) => S.wrong[k] > 0).length}</div></div>
+          <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800"><div class="text-slate-400">測驗正確率</div><div class="font-mono font-bold text-sky-300">${acc}</div></div>
+        </div></div>`;
+    }
+    function body() {
+      if (tab === 'today') return todayView();
+      if (tab === 'bank') return bankView();
+      if (tab === 'quiz') return quizView();
+      if (tab === 'talk') return talkView();
+      if (tab === 'mail') return mailView();
+      return meetView();
+    }
+
+    // ----- 今日單字 -----
+    function wordCard(w, hide) {
+      const k = S.known[w.w];
+      const detail = `<div class="text-sm text-slate-100">${esc(w.z)}</div><div class="text-xs text-slate-300 mt-1 leading-relaxed">${esc(w.e)}</div>`;
+      return `<div class="glass-card rounded-2xl p-3.5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0"><span class="text-base font-bold text-white">${esc(w.w)}</span> <span class="text-[11px] text-slate-400 font-mono">${esc(w.p)}</span></div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${catColor[w.c] || ''}">${esc(w.c)}</span>
+            <button type="button" onclick="ENG.say(${w.i})" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-sm">🔊</button>
+          </div>
+        </div>
+        ${hide ? `<details class="text-xs"><summary class="cursor-pointer text-sky-300">想一想，再顯示中文與例句</summary><div class="mt-1.5">${detail}</div></details>` : detail}
+        <div class="flex justify-end"><button type="button" onclick="ENG.known(${w.i})" class="${btn} ${k ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-300'}">${k ? '✓ 已熟悉' : '標記已熟悉'}</button></div>
+      </div>`;
+    }
+    function startCard() {
+      return `<div class="glass-card rounded-2xl p-5 space-y-3 text-center">
+        <div class="text-3xl">🚀</div>
+        <div class="text-base font-bold text-white">開始你的英文計畫</div>
+        <p class="text-xs text-slate-400 leading-relaxed">每天學新單字，<b class="text-slate-200">每 5 天安排 1 天複習</b>，搭配小測驗。<br>選每天要學幾個單字：</p>
+        <div class="flex justify-center gap-2">
+          ${[5, 10].map((n) => `<button type="button" onclick="ENG.per(${n})" class="${btn} ${S.perDay === n ? 'bg-sky-500/20 border-sky-400 text-sky-100' : 'bg-slate-900 border-slate-700 text-slate-300'}">每天 ${n} 個</button>`).join('')}
+        </div>
+        <div class="text-xs text-slate-400">全部 ${WORDS.length} 個單字，約 <b class="text-white">${totalDays()}</b> 天學完（含複習日）</div>
+        <button type="button" onclick="ENG.start()" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 font-bold text-sm">從今天開始 Day 1</button>
+      </div>`;
+    }
+    function todayView() {
+      if (!S.start) return startCard();
+      const T = totalDays(), d = shownDay(), p = planOf(d), cur = curDay();
+      const nav = `<div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="ENG.day(-1)" class="${btn} bg-slate-900 border-slate-700 text-slate-200">◀</button>
+        <div class="text-center"><div class="text-sm font-bold text-white">Day ${d} / ${T}${d === cur ? ' ・ 今天' : ''}</div>
+          <div class="text-[11px] ${p.review ? 'text-amber-300' : 'text-sky-300'}">${p.review ? '🔁 複習日：回顧前 4 天學過的單字' : `新單字 ${p.words.length} 個`}</div></div>
+        <button type="button" onclick="ENG.day(1)" class="${btn} bg-slate-900 border-slate-700 text-slate-200">▶</button></div>`;
+      if (!p.words.length) return nav + '<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">這一天沒有新單字了，可以到「單字庫」或「小測驗」自由複習 🎉</div>';
+      const done = !!S.done[d];
+      return nav + p.words.map((w) => wordCard(w, p.review)).join('') +
+        `<div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="ENG.quizDay()" class="py-3 rounded-xl bg-sky-500/20 border border-sky-400 text-sky-100 text-sm font-bold">📝 小測驗</button>
+          <button type="button" onclick="ENG.finish(${d})" class="py-3 rounded-xl ${done ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100' : 'bg-slate-900 border-slate-700 text-slate-200'} border text-sm font-bold">${done ? '✓ 今天已完成' : '標記今天完成'}</button></div>
+        <div class="flex justify-between text-[11px] text-slate-500"><button type="button" onclick="ENG.today()" class="underline">回到今天</button><button type="button" onclick="ENG.reset()" class="underline">重設計畫</button></div>`;
+    }
+
+    // ----- 單字庫 -----
+    function bankList() {
+      const q = bankQ.trim().toLowerCase();
+      const list = WORDS.filter((w) => (bankCat === '全部' || w.c === bankCat) && (!q || (w.w + ' ' + w.z).toLowerCase().includes(q)));
+      return `<div class="text-[11px] text-slate-500 px-1">${list.length} 個單字${list.length > 80 ? '（先顯示前 80 個，請用搜尋縮小範圍）' : ''}</div>` +
+        list.slice(0, 80).map((w) => `<div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0"><div class="text-sm text-white"><b>${esc(w.w)}</b> <span class="text-[10px] text-slate-500 font-mono">${esc(w.p)}</span> <span class="text-slate-300">${esc(w.z)}</span></div><div class="text-[11px] text-slate-400 truncate">${esc(w.e)}</div></div>
+          <div class="flex items-center gap-1 shrink-0"><button type="button" onclick="ENG.say(${w.i})" class="text-sm">🔊</button><button type="button" onclick="ENG.known(${w.i}, true)" class="text-sm">${S.known[w.w] ? '✅' : '⬜'}</button></div></div>`).join('');
+    }
+    function bankView() {
+      return `<div class="flex gap-1.5 overflow-x-auto no-scrollbar">${CATS.map((c) => `<button type="button" onclick="ENG.cat('${c}')" class="${btn} shrink-0 ${bankCat === c ? 'bg-sky-500/20 border-sky-400 text-sky-100' : 'bg-slate-900 border-slate-800 text-slate-400'}">${c}</button>`).join('')}</div>
+        <input type="search" value="${esc(bankQ)}" oninput="ENG.search(this.value)" placeholder="搜尋英文或中文…" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+        <div id="eng-bank-list" class="space-y-2">${bankList()}</div>`;
+    }
+
+    // ----- 小測驗 -----
+    function distract(w, key) {
+      const same = shuffle(WORDS.filter((x) => x.c === w.c && x.w !== w.w));
+      const other = shuffle(WORDS.filter((x) => x.c !== w.c));
+      return [...same, ...other].filter((x, i, a) => a.findIndex((y) => y[key] === x[key]) === i && x[key] !== w[key]).slice(0, 3);
+    }
+    const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    function mkQ(w) {
+      const types = ['en2zh', 'zh2en', 'fill'];
+      let t = types[Math.floor(Math.random() * 3)];
+      const re = new RegExp(reEsc(w.w), 'i');
+      if (t === 'fill' && !re.test(w.e)) t = 'en2zh';
+      if (t === 'en2zh') { const o = shuffle([w, ...distract(w, 'z')]); return { w, t, q: `「${w.w}」的意思是？`, opts: o.map((x) => x.z), a: o.findIndex((x) => x.w === w.w) }; }
+      if (t === 'zh2en') { const o = shuffle([w, ...distract(w, 'w')]); return { w, t, q: `哪一個是「${w.z}」？`, opts: o.map((x) => x.w), a: o.findIndex((x) => x.w === w.w) }; }
+      const o = shuffle([w, ...distract(w, 'w')]);
+      return { w, t, q: w.e.replace(re, '______'), opts: o.map((x) => x.w), a: o.findIndex((x) => x.w === w.w) };
+    }
+    function startQuiz(words, n, title) {
+      if (!words.length) { toast('這個範圍還沒有單字，先去學一些吧'); return; }
+      quiz = { title, qs: shuffle(words).slice(0, n || 10).map(mkQ), i: 0, score: 0, wrong: [], picked: -1 };
+      tab = 'quiz'; render();
+    }
+    function quizView() {
+      if (quiz) return quizRun();
+      const wrongWords = WORDS.filter((w) => S.wrong[w.w] > 0);
+      const mk = (label, sub, act) => `<button type="button" onclick="${act}" class="glass-card rounded-2xl p-3.5 text-left w-full"><div class="text-sm font-bold text-white">${label}</div><div class="text-[11px] text-slate-400">${sub}</div></button>`;
+      return `<div class="grid grid-cols-1 gap-2">
+        ${mk('📝 今日單字測驗', '用今天（或複習日）的單字出題，最多 10 題', 'ENG.quizDay()')}
+        ${mk('🎲 隨機 10 題', '從全部單字隨機出題', 'ENG.quizAll()')}
+        ${mk('📕 錯題本（' + wrongWords.length + '）', '把答錯過的單字再練習一次', 'ENG.quizWrong()')}</div>
+        <div class="text-xs font-bold text-white pt-1">✍️ 每日挑戰（翻譯、填空、寫信）</div>
+        ${transCard()}${fillCard()}${mailCard()}`;
+    }
+    function quizRun() {
+      const q = quiz.qs[quiz.i];
+      if (!q) {
+        const pct = Math.round((quiz.score / quiz.qs.length) * 100);
+        return `<div class="glass-card rounded-2xl p-5 text-center space-y-2"><div class="text-3xl">${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'}</div>
+          <div class="text-base font-bold text-white">${esc(quiz.title)}：${quiz.score} / ${quiz.qs.length}（${pct}%）</div>
+          ${quiz.wrong.length ? `<div class="text-xs text-slate-300 text-left space-y-1 pt-2"><div class="text-rose-300 font-bold">答錯的單字，已加入錯題本：</div>${quiz.wrong.map((w) => `<div><b>${esc(w.w)}</b> ${esc(w.z)}<div class="text-[11px] text-slate-400">${esc(w.e)}</div></div>`).join('')}</div>` : '<div class="text-xs text-emerald-300">全部答對！</div>'}
+          <button type="button" onclick="ENG.quizEnd()" class="w-full py-3 rounded-xl bg-sky-500/20 border border-sky-400 text-sky-100 text-sm font-bold">回到測驗選單</button></div>`;
+      }
+      const picked = quiz.picked >= 0;
+      return `<div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex justify-between text-[11px] text-slate-400"><span>${esc(quiz.title)}</span><span>第 ${quiz.i + 1} / ${quiz.qs.length} 題</span></div>
+        <div class="text-base font-bold text-white leading-relaxed">${esc(q.q)}</div>
+        <div class="space-y-2">${q.opts.map((o, k) => {
+          let cls = 'bg-slate-900 border-slate-700 text-slate-100';
+          if (picked) { if (k === q.a) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-100'; else if (k === quiz.picked) cls = 'bg-rose-500/20 border-rose-400 text-rose-100'; }
+          return `<button type="button" ${picked ? 'disabled' : ''} onclick="ENG.ans(${k})" class="w-full text-left px-3.5 py-2.5 rounded-xl border text-sm ${cls}">${esc(o)}</button>`;
+        }).join('')}</div>
+        ${picked ? `<div class="text-xs text-slate-300 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5"><b>${esc(q.w.w)}</b> ${esc(q.w.z)}<div class="text-slate-400 mt-0.5">${esc(q.w.e)}</div></div>
+          <button type="button" onclick="ENG.next()" class="w-full py-2.5 rounded-xl bg-sky-500/20 border border-sky-400 text-sky-100 text-sm font-bold">${quiz.i + 1 >= quiz.qs.length ? '看結果' : '下一題'}</button>` : ''}</div>`;
+    }
+    const pick = (arr, k) => arr[(task[k] % arr.length + arr.length) % arr.length];
+    function taskHead(label, k) { return `<div class="flex items-center justify-between"><div class="text-sm font-bold text-white">${label}</div><button type="button" onclick="ENG.swap('${k}')" class="text-[11px] text-sky-300">換一題 ↻</button></div>`; }
+    function transCard() {
+      const t = pick(TRANS, 'trans');
+      return `<div class="glass-card rounded-2xl p-4 space-y-2">${taskHead('🔤 翻譯題', 'trans')}
+        <div class="text-sm text-slate-100">請把這句翻成英文：「${esc(t.zh)}」</div>
+        <textarea id="eng-trans" rows="3" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" placeholder="在這裡輸入你的英文…"></textarea>
+        <button type="button" onclick="ENG.chkTrans()" class="${btn} bg-sky-500/20 border-sky-400 text-sky-100 w-full">檢查並看參考答案</button><div id="eng-trans-res"></div></div>`;
+    }
+    function fillCard() {
+      const t = pick(FILL, 'fill');
+      return `<div class="glass-card rounded-2xl p-4 space-y-2">${taskHead('🧩 填空題', 'fill')}
+        <div class="text-sm text-slate-100">填空：${esc(t.q)}</div><div class="text-[11px] text-slate-500">提示：${esc(t.hint)}</div>
+        <input type="text" id="eng-fill" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" placeholder="輸入單字" />
+        <button type="button" onclick="ENG.chkFill()" class="${btn} bg-sky-500/20 border-sky-400 text-sky-100 w-full">檢查答案</button><div id="eng-fill-res"></div></div>`;
+    }
+    function mailCard() {
+      const t = pick(MAIL, 'mail');
+      return `<div class="glass-card rounded-2xl p-4 space-y-2">${taskHead('✉️ 寫信題', 'mail')}
+        <div class="text-sm text-slate-100">${esc(t.zh)}</div>
+        <textarea id="eng-mailtask" rows="6" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" placeholder="Hi ..., "></textarea>
+        <button type="button" onclick="ENG.chkMail()" class="${btn} bg-sky-500/20 border-sky-400 text-sky-100 w-full">檢查重點並看範例</button><div id="eng-mail-res"></div></div>`;
+    }
+    function keyCheck(text, keys) {
+      const low = text.toLowerCase();
+      return keys.map((k) => ({ k: k.split('|')[0], ok: k.split('|').some((x) => low.includes(x.toLowerCase())) }));
+    }
+    const keyHtml = (rs) => `<div class="flex flex-wrap gap-1.5">${rs.map((r) => `<span class="px-2 py-0.5 rounded-lg text-[11px] border ${r.ok ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200' : 'bg-rose-500/15 border-rose-500/40 text-rose-200'}">${r.ok ? '✓' : '✗'} ${esc(r.k)}</span>`).join('')}</div>`;
+
+    // ----- 情境對話 -----
+    function talkView() {
+      if (!talk) {
+        return `<div class="text-[11px] text-slate-400 px-1 leading-relaxed">我扮演同事或廠商，你從 3 個回答中選最適合的英文，每一句都會告訴你好在哪裡、錯在哪裡。<br><span class="text-slate-500">（網頁內建的是練習用對話，不是即時 AI；想要自由對話和即時修正，可以把你的回答貼給我。）</span></div>` +
+          TALKS.map((s, i) => `<button type="button" onclick="ENG.talkStart(${i})" class="glass-card rounded-2xl p-3.5 text-left w-full"><div class="text-sm font-bold text-white">🗣️ ${esc(s.title)}</div><div class="text-[11px] text-slate-400">對象：${esc(s.who)} ・ ${s.turns.length} 句</div></button>`).join('');
+      }
+      const s = TALKS[talk.s];
+      const bubbles = s.turns.slice(0, talk.t + (talk.picked >= 0 ? 1 : 0)).map((tr, i) => {
+        const pk = talk.picks[i];
+        return `<div class="flex"><div class="max-w-[85%] rounded-2xl rounded-bl-md bg-slate-900/90 border border-slate-800 px-3 py-2"><div class="text-[10px] text-slate-500">${esc(s.who)}</div><div class="text-sm text-white">${esc(tr.en)} <button type="button" onclick="ENG.talkSay(${i})" class="text-xs">🔊</button></div>${talk.zh ? `<div class="text-[11px] text-slate-400">${esc(tr.zh)}</div>` : ''}</div></div>` +
+          (pk !== undefined ? `<div class="flex justify-end"><div class="max-w-[85%] rounded-2xl rounded-br-md ${tr.opts[pk].ok ? 'bg-emerald-500/20 border-emerald-500/40' : 'bg-rose-500/15 border-rose-500/40'} border px-3 py-2 text-sm text-white">${esc(tr.opts[pk].t)}</div></div>` : '');
+      }).join('');
+      let actions = '';
+      if (talk.t < s.turns.length) {
+        const tr = s.turns[talk.t];
+        if (talk.picked < 0) {
+          actions = `<div class="text-xs text-slate-400">你要怎麼回？</div>` + talk.order.map((k) => `<button type="button" onclick="ENG.talkPick(${k})" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-sm text-slate-100">${esc(tr.opts[k].t)}</button>`).join('');
+        } else {
+          const o = tr.opts[talk.picked];
+          const best = tr.opts.find((x) => x.ok);
+          actions = `<div class="rounded-xl p-3 text-xs ${o.ok ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-100' : 'bg-rose-500/10 border border-rose-500/30 text-rose-100'}"><b>${o.ok ? '✓ 很好！' : '✗ 再想一想'}</b> ${esc(o.why)}${o.ok ? '' : `<div class="mt-1 text-emerald-200">建議說法：${esc(best.t)}</div>`}</div>
+            <button type="button" onclick="ENG.talkNext()" class="w-full py-2.5 rounded-xl bg-sky-500/20 border border-sky-400 text-sky-100 text-sm font-bold">${talk.t + 1 >= s.turns.length ? '看結果' : '下一句'}</button>`;
+        }
+      } else {
+        const good = talk.picks.filter((p, i) => s.turns[i].opts[p].ok).length;
+        actions = `<div class="rounded-xl p-3 text-center bg-slate-900/80 border border-slate-800"><div class="text-2xl">${good === s.turns.length ? '🎉' : '💪'}</div><div class="text-sm font-bold text-white">${good} / ${s.turns.length} 句選到最佳回答</div></div>
+          <div class="grid grid-cols-2 gap-2"><button type="button" onclick="ENG.talkStart(${talk.s})" class="${btn} bg-sky-500/20 border-sky-400 text-sky-100">再玩一次</button><button type="button" onclick="ENG.talkEnd()" class="${btn} bg-slate-900 border-slate-700 text-slate-200">回到清單</button></div>`;
+      }
+      return `<div class="flex items-center justify-between"><button type="button" onclick="ENG.talkEnd()" class="text-xs text-sky-300">← 回到清單</button><button type="button" onclick="ENG.talkZh()" class="text-[11px] text-slate-300">${talk.zh ? '隱藏中文' : '顯示中文'}</button></div>
+        <div class="text-sm font-bold text-white">🗣️ ${esc(s.title)}</div><div class="space-y-2">${bubbles}</div><div class="space-y-2">${actions}</div>`;
+    }
+
+    // ----- 改信 -----
+    function fillTemplate(t, vals) { return t.body.replace(/\{(\w+)\}/g, (m, k) => (vals[k] || '[' + k + ']')); }
+    function mailView() {
+      const t = TEMPLATES[mailSel];
+      return `<div class="text-[11px] text-slate-400 px-1 leading-relaxed">選一個範本、填入資料，自動產生可以直接寄出的英文信；也可以把你自己寫的信整理成「給 AI 的潤飾請求」，貼給我就能幫你修改並解釋。</div>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${TEMPLATES.map((x, i) => `<button type="button" onclick="ENG.tpl(${i})" class="${btn} shrink-0 ${mailSel === i ? 'bg-sky-500/20 border-sky-400 text-sky-100' : 'bg-slate-900 border-slate-800 text-slate-400'}">${esc(x.name)}</button>`).join('')}</div>
+        <div class="glass-card rounded-2xl p-4 space-y-2.5">
+          ${t.fields.map(([k, l, ph]) => `<label class="block text-xs text-slate-300">${esc(l)}<input type="text" data-k="${k}" oninput="ENG.mailGen()" placeholder="${esc(ph)}" class="eng-f mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" /></label>`).join('')}
+          <textarea id="eng-mail-out" rows="11" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-100 leading-relaxed">${esc(fillTemplate(t, {}))}</textarea>
+          <button type="button" onclick="ENG.copy('eng-mail-out')" class="${btn} bg-sky-500/20 border-sky-400 text-sky-100 w-full">複製這封信</button></div>
+        <div class="glass-card rounded-2xl p-4 space-y-2">
+          <div class="text-sm font-bold text-white">✉️ 貼上你自己寫的信，請 AI 潤飾</div>
+          <textarea id="eng-draft" rows="6" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" placeholder="貼上你要寄的信（可先遮掉敏感資訊，例如客戶名稱、型號、金額）"></textarea>
+          <button type="button" onclick="ENG.aiPrompt()" class="${btn} bg-amber-500/20 border-amber-400 text-amber-100 w-full">複製「潤飾請求」，貼給我</button></div>
+        <div class="glass-card rounded-2xl p-4 text-xs text-slate-300 space-y-1 leading-relaxed"><div class="text-sm font-bold text-white">寫信小檢查</div>
+          <div>① 主旨寫清楚（例：Request to borrow the spectrum analyzer）</div><div>② 第一句說目的：I am writing to... / Could you please...</div><div>③ 日期、數量、型號要具體</div><div>④ 結尾有感謝：Thank you in advance. / Best regards,</div><div>⑤ 一封信只講一件事，3～4 行最容易讀</div></div>`;
+    }
+
+    // ----- 開會用語 -----
+    function meetView() {
+      const cats = Object.keys(MEET);
+      return `<div class="flex gap-1.5 overflow-x-auto no-scrollbar">${cats.map((c) => `<button type="button" onclick="ENG.meet('${esc(c)}')" class="${btn} shrink-0 ${meetCat === c ? 'bg-sky-500/20 border-sky-400 text-sky-100' : 'bg-slate-900 border-slate-800 text-slate-400'}">${esc(c)}</button>`).join('')}</div>` +
+        MEET[meetCat].map((p, i) => `<div class="glass-card rounded-xl px-3.5 py-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm text-white leading-relaxed">${esc(p[0])}</div><div class="text-[11px] text-slate-400 mt-0.5">${esc(p[1])}</div></div><button type="button" onclick="ENG.meetSay(${i})" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-sm shrink-0">🔊</button></div>`).join('');
+    }
+
+    // ---------- 互動（掛在 window.ENG，給畫面上的按鈕呼叫）----------
+    const refresh = () => { const b = $('eng-body'); if (b) { b.innerHTML = body(); if (window.lucide) lucide.createIcons(); } };
+    window.ENG = {
+      go(k) { tab = k; if (k !== 'quiz') quiz = quiz && quiz.qs[quiz.i] ? quiz : null; render(); },
+      per(n) { S.perDay = n; save(); render(); },
+      start() { S.start = todayStr(); S.done = {}; S.view = null; save(); render(); toast('Day 1 開始！'); },
+      reset() { if (!confirm('要重設計畫嗎？Day 數和打卡紀錄會歸零，熟悉的單字與錯題本會保留。')) return; S.start = null; S.done = {}; save(); render(); },
+      day(n) { S.view = Math.min(Math.max(shownDay() + n, 1), totalDays()); S.viewDate = todayStr(); save(); render(); },
+      today() { S.view = null; save(); render(); },
+      finish(d) { S.done[d] = !S.done[d]; save(); render(); if (S.done[d]) toast('今天完成，太棒了！'); },
+      say(i) { speak(WORDS[i].w); },
+      known(i, inBank) { const w = WORDS[i].w; S.known[w] = !S.known[w]; save(); if (inBank) { const l = $('eng-bank-list'); if (l) l.innerHTML = bankList(); } else render(); },
+      cat(c) { bankCat = c; render(); },
+      search(v) { bankQ = v; const l = $('eng-bank-list'); if (l) l.innerHTML = bankList(); },
+      quizDay() { const p = S.start ? planOf(shownDay()) : { words: [] }; const w = p.words.length >= 4 ? p.words : ORDERED.slice(0, 40); startQuiz(w, 10, S.start ? 'Day ' + shownDay() + ' 測驗' : '基礎測驗'); },
+      quizAll() { startQuiz(WORDS, 10, '隨機測驗'); },
+      quizWrong() { startQuiz(WORDS.filter((w) => S.wrong[w.w] > 0), 10, '錯題本'); },
+      ans(k) {
+        const q = quiz.qs[quiz.i]; if (quiz.picked >= 0) return;
+        quiz.picked = k; S.stats.q++;
+        if (k === q.a) { quiz.score++; S.stats.c++; if (S.wrong[q.w.w] > 0) S.wrong[q.w.w]--; }
+        else { quiz.wrong.push(q.w); S.wrong[q.w.w] = (S.wrong[q.w.w] || 0) + 1; }
+        save(); refresh();
+      },
+      next() { quiz.i++; quiz.picked = -1; render(); },
+      quizEnd() { quiz = null; render(); },
+      swap(k) { task[k]++; render(); },
+      chkTrans() {
+        const t = pick(TRANS, 'trans'), v = ($('eng-trans').value || '').trim();
+        $('eng-trans-res').innerHTML = `<div class="space-y-1.5 pt-1">${v ? keyHtml(keyCheck(v, t.keys)) : ''}<div class="text-xs text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5">參考答案：${esc(t.ref)}</div><div class="text-[11px] text-slate-500">用字不同也沒關係，重點是意思正確、文法通順。</div></div>`;
+      },
+      chkFill() {
+        const t = pick(FILL, 'fill'), v = ($('eng-fill').value || '').trim().toLowerCase();
+        const ok = t.a.some((x) => x.toLowerCase() === v);
+        $('eng-fill-res').innerHTML = `<div class="text-xs rounded-xl p-2.5 ${ok ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-100' : 'bg-rose-500/10 border border-rose-500/30 text-rose-100'}">${ok ? '✓ 答對了！' : '✗ 再想想'}　答案：<b>${esc(t.a[0])}</b></div>`;
+      },
+      chkMail() {
+        const t = pick(MAIL, 'mail'), v = ($('eng-mailtask').value || '').trim();
+        $('eng-mail-res').innerHTML = `<div class="space-y-1.5 pt-1">${v ? keyHtml(keyCheck(v, t.keys)) : ''}<pre class="whitespace-pre-wrap text-xs text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5 font-sans">範例：\n${esc(t.sample)}</pre></div>`;
+      },
+      talkStart(i) { talk = { s: i, t: 0, picks: [], picked: -1, zh: false, order: shuffle([0, 1, 2]) }; tab = 'talk'; render(); },
+      talkPick(k) { talk.picked = k; talk.picks[talk.t] = k; render(); },
+      talkNext() { talk.t++; talk.picked = -1; talk.order = shuffle([0, 1, 2]); render(); },
+      talkEnd() { talk = null; render(); },
+      talkZh() { talk.zh = !talk.zh; render(); },
+      talkSay(i) { speak(TALKS[talk.s].turns[i].en); },
+      tpl(i) { mailSel = i; render(); },
+      mailGen() {
+        const vals = {}; document.querySelectorAll('#eng-root .eng-f').forEach((el) => { vals[el.dataset.k] = el.value.trim(); });
+        $('eng-mail-out').value = fillTemplate(TEMPLATES[mailSel], vals);
+      },
+      async copy(id) {
+        const el = $(id);
+        try { await navigator.clipboard.writeText(el.value); } catch (e) { el.select(); document.execCommand('copy'); }
+        toast('已複製');
+      },
+      async aiPrompt() {
+        const v = ($('eng-draft').value || '').trim();
+        if (!v) { toast('請先貼上你的信'); return; }
+        const text = '請幫我潤飾下面這封工作 email（我在硬體部門，常寄給同事或廠商）。\n1. 先給我修改後的完整版本\n2. 再用繁體中文列出你改了哪些地方、為什麼\n3. 最後給 2 個我可以學起來的實用句型\n\n--- 我的信 ---\n' + v;
+        try { await navigator.clipboard.writeText(text); toast('已複製，回到對話貼給我就可以了'); } catch (e) { toast('複製失敗，請手動選取後貼上'); }
+      },
+      meet(c) { meetCat = c; render(); },
+      meetSay(i) { speak(MEET[meetCat][i][0]); }
+    };
+    window.renderEnglish = render;
+
+})();
+</script>
 </body>
 </html>
