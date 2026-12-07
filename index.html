@@ -48,11 +48,12 @@
 
   <style>
     /* ===== 只允許上下捲動，禁止左右 ===== */
+    /* 注意：html 不可以同時設 overflow-x，否則 iPhone 上標題列與底部 Bar 的固定位置會失效 */
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
       overscroll-behavior-x: none;
     }
+    header.sticky { position: -webkit-sticky; position: sticky; top: 0; -webkit-transform: translateZ(0); transform: translateZ(0); }
     main, header > div { min-width: 0; }
     main > section { max-width: 100%; }
 
