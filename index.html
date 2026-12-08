@@ -1276,8 +1276,10 @@
       </div>
 
       <div id="plan-eat-fields" class="hidden space-y-3">
-        <label class="block text-xs text-slate-300">地點（可以直接貼 Google 地圖網址）
-          <input type="text" id="plan-place" placeholder="店名、地址，或貼 Google 地圖連結" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+        <label class="block text-xs text-slate-300">店名
+          <input type="text" id="plan-place" maxlength="60" placeholder="例如：鼎泰豐 信義店" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+        <label class="block text-xs text-slate-300">網址（可貼 Google 地圖連結）
+          <input type="text" id="plan-mapurl" placeholder="https://maps.app.goo.gl/…" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none" /></label>
         <label class="block text-xs text-slate-300">想吃的食物
           <input type="text" id="plan-food" maxlength="60" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
       </div>
@@ -2228,8 +2230,8 @@
             ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">▶ 開啟</a>` : ''}
           </div>`;
       } else {
-        const url = firstUrl(x.place);
-        const placeText = String(x.place || '').replace(url, '').trim();
+        const url = firstUrl(x.mapUrl) || firstUrl(x.place);
+        const placeText = String(x.place || '').replace(firstUrl(x.place), '').trim();
         const mapUrl = url || (placeText ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(placeText) : '');
         body = `<div class="text-sm font-bold text-white break-words ${x.done ? 'line-through opacity-60' : ''}">${escapeHtml(x.food || '（還沒想好吃什麼）')}</div>
           <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
@@ -2293,7 +2295,10 @@
       document.getElementById('plan-title').value = x && x.title ? x.title : '';
       document.getElementById('plan-source').value = x && x.source ? x.source : 'Netflix';
       document.getElementById('plan-url').value = x && x.url ? x.url : '';
-      document.getElementById('plan-place').value = x && x.place ? x.place : '';
+      // 舊資料可能把網址和店名寫在同一欄：自動拆開
+      const oldUrl = x ? (x.mapUrl || firstUrl(x.place)) : '';
+      document.getElementById('plan-place').value = x && x.place ? String(x.place).replace(firstUrl(x.place), '').trim() : '';
+      document.getElementById('plan-mapurl').value = oldUrl;
       document.getElementById('plan-food').value = x && x.food ? x.food : '';
       document.getElementById('plan-note').value = x && x.note ? x.note : '';
       planPhoto = x && x.photo ? x.photo : '';
@@ -2352,8 +2357,8 @@
         if (!val('plan-title')) return showToast('請填寫劇名或片名');
         data = { wtype: document.getElementById('plan-wtype').value, title: val('plan-title'), source: document.getElementById('plan-source').value, url: val('plan-url'), note: val('plan-note'), photo: planPhoto };
       } else {
-        if (!val('plan-place') && !val('plan-food')) return showToast('請填寫地點或想吃的食物');
-        data = { place: val('plan-place'), food: val('plan-food'), note: val('plan-note'), photo: planPhoto };
+        if (!val('plan-place') && !val('plan-food') && !val('plan-mapurl')) return showToast('請填寫店名或想吃的食物');
+        data = { place: val('plan-place'), mapUrl: val('plan-mapurl'), food: val('plan-food'), note: val('plan-note'), photo: planPhoto };
       }
       const field = planFieldOf(kind);
       const list = (appState[field] || []).slice();
